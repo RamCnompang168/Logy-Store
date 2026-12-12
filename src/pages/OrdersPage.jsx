@@ -27,9 +27,9 @@ export default function OrdersPage() {
           <Panel key={order.id} className="space-y-4">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-cyan-500">{order.order_number}</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-accent">{order.order_number}</p>
                 <h3 className="mt-1 text-lg font-bold">{money(order.total)}</h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300">{dateTime(order.created_at)}</p>
+                <p className="text-sm text-muted">{dateTime(order.created_at)}</p>
               </div>
               <Badge tone={order.status === 'cancelled' ? 'danger' : 'success'}>{order.status}</Badge>
             </div>

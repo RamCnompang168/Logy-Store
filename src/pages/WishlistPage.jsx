@@ -35,9 +35,9 @@ export default function WishlistPage() {
                 className="h-48 w-full rounded-2xl object-cover"
               />
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-500">{product?.category?.name}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">{product?.category?.name}</p>
                 <h3 className="mt-1 text-lg font-bold">{product?.name}</h3>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{money(product?.price)}</p>
+                <p className="mt-1 text-sm text-muted">{money(product?.price)}</p>
               </div>
               <div className="flex gap-2">
                 <Link to={`/products/${product?.slug}`}>

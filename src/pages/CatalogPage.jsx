@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import { Button, EmptyState, Panel, SectionHeading, SelectField, SkeletonCard, TextField } from '../components/ui'
-import { api } from '../services/api'
+import { api, errorMessage } from '../services/api'
 
 export default function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -10,15 +10,16 @@ export default function CatalogPage() {
   const [categories, setCategories] = useState([])
   const [products, setProducts] = useState([])
   const [meta, setMeta] = useState({ current_page: 1, last_page: 1 })
-  const [filters, setFilters] = useState({
+  const [error, setError] = useState(null)
+  const filters = {
     search: searchParams.get('search') || '',
     category: searchParams.get('category') || '',
     sort: searchParams.get('sort') || 'newest',
     page: Number(searchParams.get('page') || 1),
-  })
+  }
 
   useEffect(() => {
-    api.get('/categories').then(({ data }) => setCategories(data.data))
+    api.get('/categories').then(({ data }) => setCategories(data.data)).catch(err => setError(errorMessage(err)))
   }, [])
 
   useEffect(() => {
@@ -26,47 +27,45 @@ export default function CatalogPage() {
     const controller = new AbortController()
 
     Promise.resolve().then(() => mounted && setLoading(true))
-    const params = new URLSearchParams()
-    if (filters.search) params.set('search', filters.search)
-    if (filters.category) params.set('category', filters.category)
-    if (filters.sort) params.set('sort', filters.sort)
-    params.set('page', String(filters.page))
+    const params = new URLSearchParams(searchParams)
     params.set('per_page', '12')
-
-    setSearchParams(params, { replace: true })
 
     api
       .get(`/products?${params.toString()}`, { signal: controller.signal })
       .then(({ data }) => {
         if (!mounted) return
+        setError(null)
         setProducts(data.data)
         setMeta(data.meta)
       })
+      .catch(err => { if (mounted) setError(errorMessage(err)) })
       .finally(() => mounted && setLoading(false))
 
     return () => {
       mounted = false
       controller.abort()
     }
-  }, [filters, setSearchParams])
+  }, [searchParams])
 
   const canPrev = meta.current_page > 1
   const canNext = meta.current_page < meta.last_page
 
   const updateFilter = (key, value) => {
-    setFilters((current) => ({ ...current, [key]: value, page: key === 'page' ? value : 1 }))
+    const next = new URLSearchParams(searchParams)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    if (key !== 'page') next.delete('page')
+    setSearchParams(next, { replace: true })
   }
 
   const clearFilters = () => {
-    setFilters({ search: '', category: '', sort: 'newest', page: 1 })
+    setSearchParams({})
   }
 
   return (
     <div className="space-y-8">
       <SectionHeading
-        eyebrow="Catalog"
-        title="Shop the Logy Store catalog"
-        description="Search, filter, and sort products with a clean shopping experience that feels fast on mobile and desktop."
+        title={categories.find(c => c.slug === filters.category)?.name || "Shop all"}
       />
 
       <div className="grid gap-6 xl:grid-cols-[280px_1fr]">
@@ -111,7 +110,8 @@ export default function CatalogPage() {
               : products.map((product) => <ProductCard key={product.id} product={product} />)}
           </div>
 
-          {!loading && products.length === 0 && (
+          {error && <p role="alert">{error}</p>}
+          {!error && !loading && products.length === 0 && (
             <EmptyState
               title="No products found"
               description="Try changing the category or search term to discover more items."
@@ -120,7 +120,7 @@ export default function CatalogPage() {
           )}
 
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-slate-600 dark:text-slate-300">
+            <p className="text-sm text-muted">
               Page {meta.current_page} of {meta.last_page}
             </p>
             <div className="flex gap-2">

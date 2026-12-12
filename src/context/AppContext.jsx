@@ -7,7 +7,7 @@ const AppContext = createContext(null)
 const themeKey = 'logy-store-theme'
 
 export function AppProvider({ children }) {
-  const [theme, setTheme] = useState(() => localStorage.getItem(themeKey) || 'dark')
+  const [theme, setTheme] = useState(() => localStorage.getItem(themeKey) || 'light')
   const [token, setToken] = useState(() => localStorage.getItem(tokenKey) || '')
   const [user, setUser] = useState(null)
   const [cart, setCart] = useState(null)
@@ -195,6 +195,7 @@ export function AppProvider({ children }) {
     ready,
     isAuthenticated: Boolean(token),
     isAdmin: user?.role === 'admin',
+    canManage: ['admin', 'staff'].includes(user?.role),
     login,
     register,
     logout,

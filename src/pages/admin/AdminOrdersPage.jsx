@@ -32,14 +32,15 @@ export default function AdminOrdersPage() {
           <Panel key={order.id} className="space-y-4">
             <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-cyan-500">{order.order_number}</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-accent">{order.order_number}</p>
                 <h3 className="mt-1 font-bold">{money(order.total)} - {order.user?.name}</h3>
-                <p className="text-sm text-slate-500 dark:text-slate-300">{dateTime(order.created_at)}</p>
+                <p className="text-sm text-muted">{dateTime(order.created_at)}</p>
               </div>
               <Badge tone={order.status === 'cancelled' ? 'danger' : 'info'}>{order.status}</Badge>
             </div>
             <div className="grid gap-3 md:grid-cols-[1fr_auto_auto]">
-              <SelectField value={order.status} onChange={(event) => updateStatus(order.order_number, event.target.value)}>
+              <SelectField aria-label="Order status" disabled={order.status === 'cancelled'} value={order.status} onChange={(event) => updateStatus(order.order_number, event.target.value)}>
+                {order.status === 'cancelled' && <option value="cancelled">Cancelled</option>}
                 {statuses.map((status) => (
                   <option key={status} value={status}>
                     {status}
@@ -49,7 +50,7 @@ export default function AdminOrdersPage() {
               <Button variant="secondary" onClick={() => load()}>
                 Refresh
               </Button>
-              <Button variant="danger" onClick={() => cancelOrder(order.order_number)}>
+              <Button disabled={order.status === 'cancelled'} variant="danger" onClick={() => cancelOrder(order.order_number)}>
                 Cancel
               </Button>
             </div>

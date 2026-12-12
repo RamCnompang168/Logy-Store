@@ -32,7 +32,7 @@ export default function OrderDetailsPage() {
       <Panel className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm text-slate-500 dark:text-slate-400">Placed on {dateTime(order.placed_at || order.created_at)}</p>
+            <p className="text-sm text-muted">Placed on {dateTime(order.placed_at || order.created_at)}</p>
             <p className="mt-1 text-2xl font-black">{money(order.total)}</p>
           </div>
           <Badge tone={order.status === 'cancelled' ? 'danger' : 'success'}>{order.status}</Badge>
@@ -45,10 +45,10 @@ export default function OrderDetailsPage() {
           <h2 className="text-xl font-bold">Items</h2>
           <div className="space-y-3">
             {order.items?.map((item) => (
-              <div key={item.id} className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4">
+              <div key={item.id} className="flex items-center justify-between rounded-2xl border border-line bg-soft p-4">
                 <div>
                   <p className="font-semibold">{item.product_name}</p>
-                  <p className="text-sm text-slate-500 dark:text-slate-300">
+                  <p className="text-sm text-muted">
                     {item.quantity} x {money(item.unit_price)}
                   </p>
                 </div>
@@ -60,12 +60,12 @@ export default function OrderDetailsPage() {
 
         <Panel className="space-y-4">
           <h2 className="text-xl font-bold">Shipping</h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300">{order.shipping_address.full_name}</p>
-          <p className="text-sm text-slate-600 dark:text-slate-300">{order.shipping_address.line1}</p>
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+          <p className="text-sm text-muted">{order.shipping_address.full_name}</p>
+          <p className="text-sm text-muted">{order.shipping_address.line1}</p>
+          <p className="text-sm text-muted">
             {order.shipping_address.city}, {order.shipping_address.state}, {order.shipping_address.postal_code}
           </p>
-          <p className="text-sm text-slate-600 dark:text-slate-300">{order.shipping_address.country}</p>
+          <p className="text-sm text-muted">{order.shipping_address.country}</p>
         </Panel>
       </div>
     </div>

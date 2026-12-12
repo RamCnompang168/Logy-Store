@@ -20,3 +20,8 @@ api.interceptors.request.use((config) => {
 
   return config
 })
+
+export function errorMessage(error) {
+  const response = error.response?.data
+  return Object.values(response?.errors || {}).flat().join(' ') || response?.message || 'Couldn’t reach the store. Please try again.'
+}

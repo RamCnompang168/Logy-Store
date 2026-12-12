@@ -17,18 +17,21 @@ export default function ProductPage() {
     let mounted = true
 
     Promise.resolve().then(() => mounted && setLoading(true))
-    api.get(`/products/${slug}`).then(async ({ data }) => {
+    api.get('/products/' + slug).then(({ data }) => {
       if (!mounted) return
       setProduct(data.data)
-
-      if (data.data.category?.slug) {
-        const relatedResponse = await api.get(`/products?category=${data.data.category.slug}&per_page=4`)
-        if (mounted) {
-          setRelated(relatedResponse.data.data.filter((item) => item.slug !== slug))
-        }
-      }
-
+      setRelated([])
       setLoading(false)
+      if (data.data.category?.slug) {
+        api.get('/products', { params: { category: data.data.category.slug, per_page: 4 } })
+          .then(response => { if (mounted) setRelated(response.data.data.filter(item => item.slug !== slug)) })
+          .catch(() => { if (mounted) setRelated([]) })
+      }
+    }).catch(() => {
+      if (mounted) {
+        setProduct(null)
+        setLoading(false)
+      }
     })
 
     return () => {
@@ -46,14 +49,14 @@ export default function ProductPage() {
 
   const wishlisted = wishlist?.some((item) => item.product?.id === product.id)
   const images = product.images?.length ? product.images : [product.primary_image].filter(Boolean)
-  const mainImage = images[0]?.url || 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=80'
+  const mainImage = product.primary_image?.url || images[0]?.url
 
   return (
     <div className="space-y-10">
       <Panel className="p-0">
         <div className="grid gap-0 lg:grid-cols-2">
           <div className="border-b border-white/10 lg:border-b-0 lg:border-r">
-            <img src={mainImage} alt={product.name} className="h-[380px] w-full object-cover lg:h-full" />
+            {mainImage ? <img src={mainImage} alt={product.name} className="h-[380px] w-full object-cover lg:h-full" /> : <p className="p-8">Photo unavailable</p>}
           </div>
           <div className="space-y-5 p-6 lg:p-8">
             <div className="flex flex-wrap gap-2">
@@ -61,12 +64,12 @@ export default function ProductPage() {
               {product.featured && <Badge tone="success">Featured</Badge>}
               {product.is_new_arrival && <Badge tone="warning">New arrival</Badge>}
             </div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-950 dark:text-white">{product.name}</h1>
-            <p className="max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">{product.description}</p>
+            <h1 className="text-3xl font-black tracking-tight text-ink">{product.name}</h1>
+            <p className="max-w-2xl text-sm leading-7 text-muted">{product.description}</p>
             <div className="flex items-end gap-4">
-              <p className="text-4xl font-black text-slate-950 dark:text-white">{money(product.price)}</p>
+              <p className="text-4xl font-black text-ink">{money(product.price)}</p>
               {product.compare_at_price && (
-                <p className="pb-1 text-sm text-slate-500 line-through dark:text-slate-400">
+                <p className="pb-1 text-sm text-muted line-through">
                   {money(product.compare_at_price)}
                 </p>
               )}
@@ -82,9 +85,9 @@ export default function ProductPage() {
                 <Button variant="ghost">Continue shopping</Button>
               </Link>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p className="text-sm font-semibold text-cyan-300">Stock available</p>
-              <p className="mt-1 text-slate-200">{product.stock} units ready for order</p>
+            <div className="rounded-2xl border border-line bg-soft p-4">
+              <p className="text-sm font-semibold text-[var(--accent)]">Stock available</p>
+              <p className="mt-1 text-[var(--ink)]">{product.stock} units ready for order</p>
             </div>
           </div>
         </div>

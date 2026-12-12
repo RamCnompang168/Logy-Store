@@ -105,10 +105,10 @@ export default function ProfilePage() {
         {addresses.map((address) => (
           <Panel key={address.id} className="space-y-2">
             <h3 className="font-bold">{address.label}</h3>
-            <p className="text-sm text-slate-600 dark:text-slate-300">
+            <p className="text-sm text-muted">
               {address.full_name} - {address.phone}
             </p>
-            <p className="text-sm text-slate-600 dark:text-slate-300">
+            <p className="text-sm text-muted">
               {address.line1}
               {address.line2 ? `, ${address.line2}` : ''}, {address.city}, {address.state}, {address.postal_code}
             </p>

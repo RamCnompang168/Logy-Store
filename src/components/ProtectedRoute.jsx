@@ -18,7 +18,7 @@ export default function ProtectedRoute() {
 function LoadingState({ label }) {
   return (
     <div className="grid min-h-screen place-items-center">
-      <div className="rounded-2xl border border-white/10 bg-white/10 px-6 py-4 text-sm backdrop-blur">{label}</div>
+      <div className="rounded-2xl border border-line bg-soft px-6 py-4 text-sm backdrop-blur">{label}</div>
     </div>
   )
 }

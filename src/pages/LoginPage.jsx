@@ -1,16 +1,17 @@
+import { errorMessage } from '../services/api'
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { Button, Panel, TextField } from '../components/ui'
 
 export default function LoginPage() {
-  const { login, isAuthenticated } = useApp()
-  const navigate = useNavigate()
-  const [form, setForm] = useState({ email: 'admin@logystore.test', password: 'password', device_name: 'web' })
+  const { login, isAuthenticated, canManage } = useApp()
+  const [error, setError] = useState('')
+  const [form, setForm] = useState({ email: '', password: '', device_name: 'web' })
   const [submitting, setSubmitting] = useState(false)
 
   if (isAuthenticated) {
-    return <Navigate to="/" replace />
+    return <Navigate to={canManage ? "/admin" : "/"} replace />
   }
 
   const handleSubmit = async (event) => {
@@ -18,7 +19,8 @@ export default function LoginPage() {
     setSubmitting(true)
     try {
       await login(form)
-      navigate('/')
+    } catch (err) {
+      setError(errorMessage(err))
     } finally {
       setSubmitting(false)
     }
@@ -27,32 +29,26 @@ export default function LoginPage() {
   return (
     <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-2 lg:items-center">
       <div className="space-y-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-cyan-500">Welcome back</p>
-        <h1 className="text-4xl font-black tracking-tight text-slate-950 dark:text-white">Sign in to manage your cart, wishlist, and orders.</h1>
-        <p className="max-w-xl text-sm leading-7 text-slate-600 dark:text-slate-300">
-          Use the seeded admin account to explore the dashboard or log in as a customer to complete the shopping flow.
-        </p>
-        <Panel className="space-y-3">
-          <p className="font-semibold">Demo accounts</p>
-          <p className="text-sm text-slate-600 dark:text-slate-300">Admin: admin@logystore.test / password</p>
-          <p className="text-sm text-slate-600 dark:text-slate-300">Customer: test@example.com / password</p>
-        </Panel>
+        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-accent">Welcome back</p>
+        <h1 className="text-4xl font-black tracking-tight text-ink">Sign in to your account.</h1>
+        <Link className="underline" to="/register">Create an account</Link>
       </div>
 
       <Panel className="space-y-6">
         <form className="space-y-4" onSubmit={handleSubmit}>
           <TextField
-            type="email"
+            required autoComplete="email" type="email"
             label="Email"
             value={form.email}
             onChange={(event) => setForm({ ...form, email: event.target.value })}
           />
           <TextField
-            type="password"
+            required autoComplete="current-password" type="password"
             label="Password"
             value={form.password}
             onChange={(event) => setForm({ ...form, password: event.target.value })}
           />
+          {error && <p role="alert">{error}</p>}
           <Button className="w-full" disabled={submitting}>
             {submitting ? 'Signing in...' : 'Sign in'}
           </Button>

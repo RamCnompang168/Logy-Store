@@ -1,3 +1,4 @@
+import { errorMessage } from '../services/api'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
@@ -9,6 +10,8 @@ export default function CheckoutPage() {
   const navigate = useNavigate()
   const subtotal = cart?.subtotal || 0
   const shippingFee = 3.99
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
   const [useSaved, setUseSaved] = useState(Boolean(addresses.length))
   const [form, setForm] = useState({
     address_id: addresses[0]?.id || '',
@@ -31,8 +34,13 @@ export default function CheckoutPage() {
   const handleSubmit = async (event) => {
     event.preventDefault()
     const payload = { ...form, save_address: !useSaved ? form.save_address : false }
-    const order = await placeOrder(payload)
-    navigate(`/orders/${order.order_number}`)
+    if (!useSaved) delete payload.address_id
+    setBusy(true)
+    setError('')
+    try {
+      const order = await placeOrder(payload)
+      navigate(`/orders/${order.order_number}`)
+    } catch (err) { setError(errorMessage(err)) } finally { setBusy(false) }
   }
 
   return (
@@ -52,7 +60,7 @@ export default function CheckoutPage() {
           <form className="grid gap-4" onSubmit={handleSubmit}>
             {useSaved ? (
               <SelectField
-                label="Saved address"
+                required label="Saved address"
                 value={form.address_id}
                 onChange={(event) => setForm({ ...form, address_id: event.target.value })}
               >
@@ -84,10 +92,11 @@ export default function CheckoutPage() {
             )}
 
             <TextAreaField label="Notes" value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} />
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300">
-              Payment method is fixed to <span className="font-semibold text-white">Cash on Delivery</span>. The payment module is designed to be extended for KHQR later.
+            <div className="rounded-2xl border border-line bg-soft p-4 text-sm text-[var(--muted)]">
+              Pay in cash when your order arrives.
             </div>
-            <Button className="w-full">Place order</Button>
+            {error && <p role="alert">{error}</p>}
+            <Button disabled={busy || !cart?.items?.length} className="w-full">Place order</Button>
           </form>
         </Panel>
       </section>
@@ -95,11 +104,11 @@ export default function CheckoutPage() {
       <aside className="space-y-4">
         <Panel className="space-y-4">
           <h2 className="text-xl font-black">Order summary</h2>
-          <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-300">
+          <div className="flex items-center justify-between text-sm text-muted">
             <span>Items subtotal</span>
             <span>{money(subtotal)}</span>
           </div>
-          <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-300">
+          <div className="flex items-center justify-between text-sm text-muted">
             <span>Shipping fee</span>
             <span>{money(shippingFee)}</span>
           </div>

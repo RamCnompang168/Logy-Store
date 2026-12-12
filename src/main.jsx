@@ -15,11 +15,12 @@ createRoot(document.getElementById('root')).render(
           position="top-right"
           toastOptions={{
             duration: 3000,
+            iconTheme: { primary: 'var(--paper)', secondary: 'var(--ink)' },
             style: {
               borderRadius: '16px',
               padding: '14px 18px',
-              background: '#0f172a',
-              color: '#f8fafc',
+              background: 'var(--ink)',
+              color: 'var(--paper)',
             },
           }}
         />
